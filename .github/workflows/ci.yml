@@ -58,7 +58,8 @@ jobs:
           cache-to: type=gha,mode=max
       - name: Smoke test the pushed image
         run: |
-          docker run -d --name smoke -p 8000:8000 ghcr.io/${{ github.repository }}:latest
+          IMAGE=$(echo "ghcr.io/${GITHUB_REPOSITORY}" | tr '[:upper:]' '[:lower:]')
+          docker run -d --name smoke -p 8000:8000 "${IMAGE}:latest"
           for i in $(seq 1 15); do
             if curl -fsS http://127.0.0.1:8000/health; then exit 0; fi
             sleep 2
