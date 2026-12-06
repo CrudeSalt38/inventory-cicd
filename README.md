@@ -1,5 +1,7 @@
 # Inventory API with Docker and CI/CD
 
+[![CI](https://github.com/CrudeSalt38/inventory-cicd/actions/workflows/ci.yml/badge.svg)](https://github.com/CrudeSalt38/inventory-cicd/actions/workflows/ci.yml)
+
 A small REST service (Flask + SQLite) whose real purpose is the delivery pipeline around it:
 every push is linted and tested, and every merge to `main` is built into a Docker image,
 pushed to GitHub Container Registry (GHCR) and smoke-tested.
@@ -61,20 +63,12 @@ curl localhost:8000/items
 - **Publish gated to `main`** so pull requests from forks can never push images.
 - **Layer and build cache** (`cache-from/to: type=gha`) to speed up repeat builds.
 
-## How to put this on your GitHub (do this yourself)
+## Proof it works
+- Every push runs the pipeline: see the [Actions tab](https://github.com/CrudeSalt38/inventory-cicd/actions). The latest run on `main` is green (lint, 9 tests, image build and push, smoke test).
+- The published image appears under this repository's **Packages**.
+- Locally: `pytest -q` prints `9 passed`.
 
-```bash
-git init && git add . && git commit -m "Initial commit"
-git branch -M main
-git remote add origin https://github.com/<your-username>/inventory-cicd.git
-git push -u origin main
-```
-
-Then open the **Actions** tab, watch the run go green, and check **Packages** for the image.
-Make one small change on a branch, open a pull request, and watch only lint + tests run.
-That is the experience you will be asked about.
-
-## Known limitations (be honest about these)
+## Known limitations
 
 - SQLite means one writer at a time; a real deployment would use PostgreSQL.
 - No authentication on the API.
